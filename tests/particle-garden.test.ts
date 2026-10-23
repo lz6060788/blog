@@ -5,18 +5,25 @@ import {
   getGardenLayout,
   GARDEN_TIPS,
   makeGardenPaths,
+  sampleGardenPath,
   type GardenFrame,
 } from '../components/public/garden/particle-field'
 
-test('all flowing strands end at the fixed, clickable seed coordinates', () => {
+test('each visible seed retains finite, fixed guide endpoints', () => {
   for (const compact of [false, true]) {
-    for (const path of makeGardenPaths(compact)) {
+    const paths = makeGardenPaths(compact)
+    for (const path of paths) {
       assert.ok(path.points.every(Number.isFinite))
-      if (path.branch < 0) continue
+      assert.ok(Number.isFinite(path.width) && path.width > 0)
+      if (!path.tethered) continue
       const end = path.points.length - 2
       assert.equal(path.points[end], GARDEN_TIPS[path.branch].x)
       assert.equal(path.points[end + 1], GARDEN_TIPS[path.branch].y)
       assert.equal(path.weights[path.weights.length - 1], 0)
+    }
+    for (let branch = 0; branch < 3; branch++) {
+      const group = paths.filter((path) => path.branch === branch)
+      assert.ok(group.some((path) => path.tethered))
     }
   }
 })
@@ -124,7 +131,7 @@ test('pointer and ripple deformation stay finite and do not move the seed endpoi
       path.screen.some((value, j) => Math.abs(value - baseline[i][j]) > 0.1)
     )
   )
-  for (const path of paths.filter((path) => path.branch >= 0)) {
+  for (const path of paths.filter((path) => path.tethered)) {
     const end = path.screen.length - 2
     const seed = layout.project(GARDEN_TIPS[path.branch])
     assert.ok(Math.abs(path.screen[end] - seed.x) < 0.001)
@@ -132,7 +139,69 @@ test('pointer and ripple deformation stay finite and do not move the seed endpoi
   }
 })
 
-test('paused/reduced-motion geometry ignores pointer and ripple movement', () => {
+test('arc-length lookup preserves endpoints and finite, monotonically spaced travel', () => {
+  for (const path of makeGardenPaths(true)) {
+    path.screen.set(path.points)
+    assert.ok(Number.isFinite(path.length) && path.length > 0)
+    assert.equal(path.distances[0], 0)
+    assert.equal(path.distances[path.distances.length - 1], 1)
+    for (let i = 1; i < path.distances.length; i++)
+      assert.ok(path.distances[i] >= path.distances[i - 1])
+    assert.ok(path.particles.every((phase) => phase >= 0 && phase < 1))
+    const start = sampleGardenPath(path, 0)
+    const end = sampleGardenPath(path, 1)
+    assert.deepEqual(start, { x: path.points[0], y: path.points[1] })
+    assert.deepEqual(end, {
+      x: path.points[path.points.length - 2],
+      y: path.points[path.points.length - 1],
+    })
+    let previous = start
+    for (let i = 1; i <= 50; i++) {
+      const point = sampleGardenPath(path, i / 50)
+      assert.ok(Number.isFinite(point.x) && Number.isFinite(point.y))
+      assert.ok(
+        Math.hypot(point.x - previous.x, point.y - previous.y) <=
+          path.length / 50 + 0.01
+      )
+      previous = point
+    }
+  }
+})
+
+test('wind moves the open tips while seed guides remain fixed', () => {
+  const paths = makeGardenPaths(true)
+  const layout = getGardenLayout(1280, 720)
+  const record = recordingContext()
+  drawGardenFrame(record.context, paths, layout, palette, {
+    ...frame,
+    time: 3000,
+  })
+  const ends = paths.map((path) => ({
+    x: path.screen[path.screen.length - 2],
+    y: path.screen[path.screen.length - 1],
+  }))
+  drawGardenFrame(record.context, paths, layout, palette, {
+    ...frame,
+    time: 9000,
+  })
+  assert.ok(
+    paths.some(
+      (path, i) =>
+        !path.tethered &&
+        Math.hypot(
+          path.screen[path.screen.length - 2] - ends[i].x,
+          path.screen[path.screen.length - 1] - ends[i].y
+        ) > 1
+    )
+  )
+  for (const [i, path] of paths.entries()) {
+    if (!path.tethered) continue
+    assert.equal(path.screen[path.screen.length - 2], ends[i].x)
+    assert.equal(path.screen[path.screen.length - 1], ends[i].y)
+  }
+})
+
+test('static reduced-motion rendering ignores pointer and ripple movement', () => {
   const layout = getGardenLayout(1440, 900)
   const paths = makeGardenPaths(true)
   const a = recordingContext()

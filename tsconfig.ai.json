@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": [
+    "next-env.d.ts",
+    "server/knowledge/**/*.ts",
+    "app/api/knowledge/**/*.ts",
+    "app/api/ai/**/*.ts",
+    "app/admin/assistant/**/*.tsx",
+    "components/ai/**/*.tsx",
+    "lib/ai-service.ts",
+    "lib/ai-proxy.ts",
+    "tests/knowledge.test.ts",
+    "tests/ai-proxy.test.ts"
+  ],
+  "exclude": ["node_modules", ".backups", "apps/ai-service/node_modules"]
+}

@@ -8,6 +8,8 @@ import { getSettings } from '@/server/db/queries/settings'
 import { localeToOpenGraph } from '@/lib/seo'
 import { SiteFooter } from '@/components/public/site-footer'
 import { AnalyticsTracker } from '@/components/analytics/analytics-tracker'
+import { PetEntry } from '@/components/ai/pet-entry'
+import { aiServiceUrl } from '@/lib/ai-service'
 
 export async function generateMetadata({
   params,
@@ -50,6 +52,7 @@ export default async function LocaleLayout({
 
   // 获取翻译消息
   const messages = await getMessages()
+  const assistantUrl = aiServiceUrl(process.env.AI_SERVICE_URL)
 
   return (
     <ThemeProvider
@@ -64,6 +67,7 @@ export default async function LocaleLayout({
         <AnalyticsTracker />
         {children}
         <SiteFooter locale={locale} />
+        {assistantUrl && <PetEntry locale={locale} preserveHomepage />}
       </NextIntlClientProvider>
     </ThemeProvider>
   )

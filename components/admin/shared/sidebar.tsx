@@ -29,6 +29,7 @@ const navItems = [
   { href: '/admin/series', label: '专题管理', icon: Layers3 },
   { href: '/admin/tags', label: '标签管理', icon: Tag },
   { href: '/admin/music', label: '音乐管理', icon: Music },
+  { href: '/admin/assistant', label: 'AI 对话', icon: Brain },
   { href: '/admin/ai/logs', label: 'AI 日志', icon: Brain, adminOnly: true },
   { href: '/admin/settings', label: '设置', icon: Settings },
 ]

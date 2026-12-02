@@ -18,6 +18,8 @@ A minimalist personal blog with asymmetric design, built with Next.js, Tailwind 
 
 ## AI Features
 
+黑白像素宠物入口与单一聊天界面，通过 API 连接并行部署的 DeepSeek Harness 后端；模型随 DSH 插件切换。见 [架构和验收记录](docs/ai-workspace.md) 及 [独立后端部署说明](apps/ai-service/README.md)。
+
 This blog includes AI-powered content generation capabilities:
 
 ### Supported AI Providers

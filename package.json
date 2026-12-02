@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
+    "ai:test": "tsx --test tests/knowledge.test.ts tests/ai-proxy.test.ts && node --test tests/ai-visuals.test.mjs apps/ai-service/test/*.test.mjs",
+    "ai:typecheck": "tsc --noEmit -p tsconfig.ai.json",
+    "ai:build": "npm --prefix apps/ai-service run build",
     "dev": "next dev",
     "build": "next lint && next build --no-lint",
     "start": "next start",

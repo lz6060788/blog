@@ -180,6 +180,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 ### Docker
 - 在 Dockerfile 或 docker-compose.yml 中传递环境变量
 - 或使用 `.env` 文件挂载到容器
+- 启动默认 `BLOG_RUN_MIGRATIONS=false`，只构建和启动服务，不隐式执行数据库迁移。
+- 需要迁移时，先创建已核验的一致性备份并取得该迁移的明确授权，再临时设置 `BLOG_RUN_MIGRATIONS=true`；迁移失败会中止启动。
 
 ---
 

@@ -1,8 +1,13 @@
 #!/bin/sh
 set -eu
 
-# Migration failure must stop startup. Use the installed CLI without npx downloads.
-node node_modules/drizzle-kit/bin.cjs migrate
+# Deployments must not implicitly write to an existing production database.
+# Enable only for an explicitly approved migration after a verified backup.
+case "${BLOG_RUN_MIGRATIONS:-false}" in
+  true) node node_modules/drizzle-kit/bin.cjs migrate ;;
+  false) echo 'Skipping database migrations (BLOG_RUN_MIGRATIONS=false).' ;;
+  *) echo 'BLOG_RUN_MIGRATIONS must be true or false' >&2; exit 1 ;;
+esac
 
 # Only a fully successful build is reusable. BUILD_ID alone may survive a failed build.
 # This marker lives in the container layer; replacing the image always builds afresh.

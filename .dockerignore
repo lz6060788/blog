@@ -62,6 +62,7 @@ tsconfig.tsbuildinfo
 *.tsbuildinfo
 output
 skill-work
+apps/ai-service
 blog-drafts
 
 # 测试文件

@@ -1,0 +1,41 @@
+{
+  "name": "小栖",
+  "style": "monochrome pixel art",
+  "generator": "built-in image_gen",
+  "sourceSheet": "pixel-cat-sheet.png",
+  "sourceDimensions": [
+    1254,
+    1254
+  ],
+  "columns": 4,
+  "rows": 4,
+  "playbackFramesOneBased": [
+    1,
+    2,
+    3,
+    4,
+    3,
+    2,
+    1,
+    5,
+    6,
+    5
+  ],
+  "uniqueSourceFramesUsed": 6,
+  "loopMode": "seamless",
+  "durationMs": 2400,
+  "frameDurationMs": 240,
+  "interpolation": false,
+  "webpExtractionCropLTRB": [
+    0,
+    0,
+    2,
+    2
+  ],
+  "animation": "pixel-cat.webp",
+  "reducedMotion": "CSS prefers-reduced-motion displays the first atlas frame",
+  "sha256": {
+    "pixel-cat-sheet.png": "0108aec6c93d799632166720b5d5b784573a487f742e0a630e4de16deeb54f4c",
+    "pixel-cat.webp": "4b51a6a5e94707d66e1c18bf787b29a375212cbdc8cd1607e9f2de1391b901fb"
+  }
+}

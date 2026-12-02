@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.*
+*.private.*
+.runtime
+*.zip
+test
+*.tgz
+!packages/*.tgz

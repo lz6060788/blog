@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tgz
+!packages/dsh-plugin-earnings-tracking-0.3.0.tgz
+!packages/dsh-plugin-vis-0.2.0.tgz
+.runtime/
+.env
+*.private.*

@@ -1,0 +1,6 @@
+- id: session-query-sqlite
+  config:
+    openAt: first-search
+- insert:
+    - id: personal-knowledge
+      name: dsh-plugin-personal-knowledge

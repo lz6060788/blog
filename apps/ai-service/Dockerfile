@@ -1,4 +1,6 @@
 FROM node:24-bookworm-slim
+# Debian 默认源在本机实测约 19 KB/s，镜像构建会长时间卡住；改用与根 Dockerfile 一致的国内镜像。
+RUN sed -i 's|deb.debian.org|mirrors.ustc.edu.cn|g; s|security.debian.org|mirrors.ustc.edu.cn|g' /etc/apt/sources.list.d/debian.sources
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git python3 make g++ && rm -rf /var/lib/apt/lists/*
 RUN npm install --global pnpm@10.14.0 && npm install --prefix /opt/harness @deepseek-ai/dsh@0.2.1-rc.3
 WORKDIR /app

@@ -15,7 +15,8 @@ dist
 # Environment
 .env
 .env.*
-!.env.production
+**/.env
+**/.env.*
 
 # 数据文件 - 不应打包进镜像
 data/

@@ -25,12 +25,11 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env*.local
+# Environment files stay local; only explicit examples may be committed.
 .env
-.env.production
-.env.ai.production
-.env.development
+.env.*
+!.env.example
+!.env.*.example
 
 # local deployment metadata
 .vercel

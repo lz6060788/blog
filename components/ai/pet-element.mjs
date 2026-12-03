@@ -13,10 +13,8 @@ export function registerAiPet() {
       this.attachShadow({mode:'open'});this.activeSession=null;this.access=null;this.sending=false;this.stickToBottom=true;
       const inline=this.hasAttribute('inline');
       const content=`<div class="surface"><header><div class="identity"><h2>小栖</h2><span>个人知识助手</span></div><div class="header-actions"><button class="icon-button history-toggle" aria-label="历史对话" title="历史对话" aria-expanded="false">${icon('history')}</button><button class="icon-button new" aria-label="新对话" title="新对话">${icon('new')}</button>${inline?'':`<button class="icon-button close" aria-label="关闭" title="关闭">${icon('close')}</button>`}</div></header><section class="history-menu" aria-label="历史对话" hidden><p>历史对话</p><div class="history-list"></div></section><div class="transcript" role="log" aria-label="对话内容" aria-live="off"></div><div class="composer-wrap"><div class="status" role="status" aria-live="polite"></div><a class="login" hidden>登录后继续 →</a><form class="composer"><textarea aria-label="消息" placeholder="聊点什么，或把一个想法画出来…" maxlength="12000" rows="1"></textarea><div class="composer-bottom"><div class="model-controls"><select class="models" aria-label="选择模型"><option value="">连接中…</option></select><button type="button" class="icon-button reload-models" aria-label="刷新可用模型" title="刷新可用模型">${icon('refresh')}</button></div><button class="submit send" type="submit" aria-label="发送" title="发送">${icon('send')}</button><button class="submit stop" type="button" aria-label="停止生成" title="停止生成" hidden>${icon('stop')}</button></div></form><p class="footnote">Enter 发送 · Shift + Enter 换行</p></div></div>`;
-      this.shadowRoot.innerHTML=`<link rel="stylesheet" href="/plugins/ai-pet.css"><style>${styles}</style>${inline?`<section class="embedded">${content}</section>`:`<button class="pet" aria-label="打开小栖 AI 助手" aria-haspopup="dialog">${sprite}</button><dialog aria-label="小栖聊天">${content}</dialog>`}<dialog class="visual-dialog" aria-label="放大可视化"><div class="surface"><header><h2></h2><button class="icon-button visual-close" aria-label="关闭可视化" title="关闭">${icon('close')}</button></header><div class="visual-view"></div><footer>图表根据本次回答生成 · Esc 返回对话</footer></div></dialog>`;
+      this.shadowRoot.innerHTML=`<link rel="stylesheet" href="/plugins/ai-pet.css"><style>${styles}</style>${inline?`<section class="embedded">${content}</section>`:`<button class="pet" aria-label="打开小栖 AI 助手" aria-haspopup="dialog">${sprite}</button><dialog aria-label="小栖聊天">${content}</dialog>`}`;
       this.$=selector=>this.shadowRoot.querySelector(selector);
-      this.$('.visual-close').onclick=()=>this.$('.visual-dialog').close();
-      this.$('.visual-dialog').onclose=()=>{this.$('.visual-view').replaceChildren();this.visualTrigger?.focus()};
       const lang=this.getAttribute('lang')==='en'?'en':'zh';
       this.$('.login').href=`/${lang}/login?callbackUrl=${encodeURIComponent(location.pathname)}`;
       this.welcome();
@@ -37,13 +35,6 @@ export function registerAiPet() {
       this.$('.transcript').innerHTML=`<div class="welcome">${sprite}<h3>让想法，清楚一点。</h3><p>找一篇博文，回顾一次对话。<br>也可以，把复杂的事画出来。</p><div class="suggestions"><button type="button">把博文画成关系图 ↗</button><button type="button">用图表比较数据 ↗</button></div></div>`;
       const prompts=['检索我的博文，找一篇关于 AI 工作流的文章，读原文后用一张关系图梳理核心观点，附原文链接。','我想用图表比较一组数据。请先告诉我需要提供哪些信息。'];
       this.shadowRoot.querySelectorAll('.suggestions button').forEach((button,index)=>button.onclick=()=>{this.$('textarea').value=prompts[index];this.resizeInput();this.$('textarea').focus()});
-    }
-    async expandVisual(source,title,trigger){
-      const {themedVisual}=await import('./visuals.mjs');
-      const visual=themedVisual(source);if(!visual)return;
-      visual.setAttribute('expanded','');
-      this.visualTrigger=trigger;this.$('.visual-dialog h2').textContent=title;
-      this.$('.visual-view').replaceChildren(visual);this.$('.visual-dialog').showModal();this.$('.visual-close').focus();
     }
     status(text,error=false){this.$('.status').textContent=text;this.$('.status').classList.toggle('error',error)}
     error(error){this.status(error.message||'连接暂时中断，请稍后重试。',true)}
@@ -85,7 +76,7 @@ export function registerAiPet() {
       const fragment=document.createDocumentFragment(),pattern=/```([^\n`]*)\n([\s\S]*?)\n```/g;let cursor=0;
       for(const match of text.matchAll(pattern)){
         this.textBlocks(fragment,text.slice(cursor,match.index));let visual;
-        if(match[1].trim()==='json'){try{const visuals=await import('./visuals.mjs');visual=visuals.createVisualCard(match[2],(...args)=>this.expandVisual(...args))}catch{}}
+        if(match[1].trim()==='json'){try{const visuals=await import('./visuals.mjs');visual=visuals.createInlineVisual(match[2])}catch{}}
         if(visual)fragment.append(visual);
         else if(/"\$dsh"\s*:\s*"vis\//.test(match[2])){
           const fallback=document.createElement('section');fallback.className='visual-unavailable';

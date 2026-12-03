@@ -36,7 +36,15 @@ MCP 的 URL / headers 负责连接与鉴权，不会自动决定哪些聊天获�
 
 - 自有接入插件 `dsh-plugin-personal-knowledge` 0.2.0：API、会话归属、只读历史 MCP。
 - 财务追踪 0.3.0：保留原服务和工具；其安装范围仍由 DSH profile 管理。
-- 可视化 0.2.0：复用原插件与浏览器模块，在 Blog 呈现黑白图表、放大和数据明细。
+- 可视化 0.2.0：DSH 离线安装 `packages/dsh-plugin-vis-0.2.0.tgz`；Blog 的 npm `file:` 依赖指向同一个文件，通过 `dsh-plugin-vis/browser` 导入浏览器入口，由 Next.js 懒加载。在 Blog 呈现黑白图表、放大和数据明细。
+
+### 可视化插件的统一版本
+
+发行包是两端共享的唯一插件制品。Blog 不再提交或加载 `public/plugins/visuals/browser.js` 静态副本；`components/ai/pet-entry.tsx` 在浏览器挂载聊天组件，`components/ai/visuals.mjs` 从已安装的包导入渲染器。Blog 当前仍保留主题与外层交互，不修改插件的图表、布局、校验和 HTML 清理实现。
+
+Blog 的 `npm ci` 从本仓库的 `.tgz` 安装，无需先发布到 npm。Docker 构建在执行 `npm ci` 前复制该发行包；根 `.dockerignore` 仅允许 AI 服务目录中的可视化发行包进入 Blog 构建上下文。`npm run dev` / `npm run build` 自动从已安装的包生成 `/plugins/ai-licenses/` 下的依赖许可证，生成文件不入 Git。
+
+升级时替换发行包，更新根 `package.json` 的 `file:` 依赖、锁文件及 DSH Dockerfile 的 `AI_VIS_PACKAGE`，并更新 `packages/README.md` 校验值。运行 `npm run ai:test` 会检查两端制品路径、版本和锁文件完整性；通过后分别重建两个服务。更新 DSH 插件不会自动更新已发布的 Blog 前端。
 
 `AI_MODEL_SOURCE_HOME` 是可选本机配置导入，云端可直接在独立 `DSH_HOME` 管理模型插件。启动器保留 `profiles/web/cordis.patch.yml` 用户设置，不修改原桌面 home。
 
@@ -76,7 +84,7 @@ docker compose --profile ai build blog ai
 docker compose --profile ai up -d blog ai
 ```
 
-两个既有插件包位于 `packages/`，自有插件在镜像构建时打包，运行时从官方 npm 安装。当前机器没有 Docker，镜像构建和云端网络尚需目标环境验收。
+两个既有插件包位于 `packages/`，自有插件在镜像构建时打包，三个插件由 `setup.mjs` 离线安装到独立 profile；DSH 核心从官方 npm 安装。镜像构建和云端网络需要在具有 Docker 的目标环境验收。
 
 从早期浏览器直连版本迁移时，先更新 DSH 插件及启动配置，再更新 Blog，移除旧 `blog-ai` Traefik 路由。`AI_ALLOWED_ORIGINS` / `AI_SERVICE_DOMAIN` 已不使用，旧浏览器 JWT 将被拒绝。保持 `DSH_HOME` 与签名密钥可保留会话归属；已保存的上下文不自动清理。
 

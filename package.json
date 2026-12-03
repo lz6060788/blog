@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "ai:assets": "node scripts/prepare-ai-assets.mjs",
+    "predev": "npm run ai:assets",
+    "prebuild": "npm run ai:assets",
     "test": "tsx --test tests/*.test.ts",
     "ai:test": "tsx --test tests/knowledge.test.ts tests/ai-proxy.test.ts && node --test tests/ai-visuals.test.mjs apps/ai-service/test/*.test.mjs",
     "ai:typecheck": "tsc --noEmit -p tsconfig.ai.json",
@@ -48,6 +51,7 @@
     "date-fns": "^3.6.0",
     "drizzle-kit": "0.31.9",
     "drizzle-orm": "0.45.1",
+    "dsh-plugin-vis": "file:apps/ai-service/packages/dsh-plugin-vis-0.2.0.tgz",
     "framer-motion": "^11.11.17",
     "katex": "^0.16.38",
     "lucide-react": "^0.575.0",

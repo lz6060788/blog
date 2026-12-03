@@ -1,5 +1,5 @@
 /* Blog-owned, monochrome chat. Models and tools come from the independent Harness service. */
-(() => {
+export function registerAiPet() {
   if (customElements.get('blog-ai-pet')) return;
   const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({close:'<path d="m6 6 12 12M6 18 18 6"/>',new:'<path d="M12 5v14M5 12h14"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2"/>',send:'<path d="M12 19V5m-6 6 6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none"/>',refresh:'<path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3M5 15a8 8 0 0 0 13 3"/>'})[name]}</svg>`;
   const sprite = '<span class="sprite" aria-hidden="true"></span>';
@@ -39,7 +39,7 @@
       this.shadowRoot.querySelectorAll('.suggestions button').forEach((button,index)=>button.onclick=()=>{this.$('textarea').value=prompts[index];this.resizeInput();this.$('textarea').focus()});
     }
     async expandVisual(source,title,trigger){
-      const {themedVisual}=await import('/plugins/ai-visuals.js');
+      const {themedVisual}=await import('./visuals.mjs');
       const visual=themedVisual(source);if(!visual)return;
       visual.setAttribute('expanded','');
       this.visualTrigger=trigger;this.$('.visual-dialog h2').textContent=title;
@@ -85,7 +85,7 @@
       const fragment=document.createDocumentFragment(),pattern=/```([^\n`]*)\n([\s\S]*?)\n```/g;let cursor=0;
       for(const match of text.matchAll(pattern)){
         this.textBlocks(fragment,text.slice(cursor,match.index));let visual;
-        if(match[1].trim()==='json'){try{const module=await import('/plugins/ai-visuals.js');visual=module.createVisualCard(match[2],(...args)=>this.expandVisual(...args))}catch{}}
+        if(match[1].trim()==='json'){try{const visuals=await import('./visuals.mjs');visual=visuals.createVisualCard(match[2],(...args)=>this.expandVisual(...args))}catch{}}
         if(visual)fragment.append(visual);
         else if(/"\$dsh"\s*:\s*"vis\//.test(match[2])){
           const fallback=document.createElement('section');fallback.className='visual-unavailable';
@@ -124,4 +124,4 @@
     async stop(){this.controller?.abort();if(this.activeSession)try{await this.api(`/v1/sessions/${this.activeSession}/cancel`,{method:'POST',body:'{}'})}catch{}this.status('已停止。')}
   }
   customElements.define('blog-ai-pet',AiPet);
-})();
+}

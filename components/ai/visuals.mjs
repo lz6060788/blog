@@ -1,6 +1,6 @@
 // Presentation adapter for the existing DSH visualization plugin.
 // Its validator, HTML sanitizer, Dagre layout and ECharts renderer remain authoritative.
-import { createVisual, parseVisualFence } from './visuals/browser.js';
+import { createVisual, parseVisualFence } from 'dsh-plugin-vis/browser';
 
 const labels = { bar_chart: '数值对比', pie_chart: '构成占比', flowchart: '关系与流程', html_fragment: '信息卡片' };
 const theme = {

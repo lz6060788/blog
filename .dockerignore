@@ -63,10 +63,7 @@ tsconfig.tsbuildinfo
 *.tsbuildinfo
 output
 skill-work
-apps/ai-service/*
-!apps/ai-service/packages/
-apps/ai-service/packages/*
-!apps/ai-service/packages/dsh-plugin-vis-*.tgz
+apps/ai-service
 public/plugins/ai-licenses
 blog-drafts
 

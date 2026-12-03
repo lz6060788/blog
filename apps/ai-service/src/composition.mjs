@@ -4,7 +4,14 @@ export const BLOG_PRESET = 'personal-knowledge'
 export function blogPreset({ blogUrl, blogToken, historyUrl, historyToken }) {
   const client = (serverName, url, token) => ({
     id: `personal-${serverName}-mcp`, name: '@deepseek-ai/dsh-mcp-client',
-    config: { serverName, transport: 'streamable-http', url, headers: { Authorization: `Bearer ${token}` } },
+    config: {
+      serverName, transport: 'streamable-http', url,
+      headers: { Authorization: `Bearer ${token}` },
+      // Blog 容器启动会先跑 next lint/build，首个 MCP 连接常在服务就绪前失败。
+      // DSH 默认重连预算约 2.5 分钟，用尽后会注销该服务的工具；这里放宽预算，
+      // 保证 Blog 慢启动或重启后仍能自动恢复（仍受 maxAttempts 上限约束）。
+      reconnect: { enabled: true, initialDelayMs: 1000, maxDelayMs: 30000, maxAttempts: 120 },
+    },
   })
   return {
     id: 'preset-personal-knowledge', name: '@deepseek-ai/dsh-agent-preset',

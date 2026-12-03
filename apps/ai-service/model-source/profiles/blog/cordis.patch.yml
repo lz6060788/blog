@@ -1,0 +1,37 @@
+# DSH 模型来源配置（只读导入源）
+#
+# 供 apps/ai-service 的 loadModelConfig 读取，生成运行时的
+# agent-default-model / llm-pi-ai 原生 provider 配置。
+# 这里只声明 provider 与模型目录，凭据通过 apiKeyEnv 引用环境变量，
+# 本文件不包含任何密钥。
+#
+# 路由名 blog-gateway 指向本项目已授权的多模型网关（OpenAI 兼容协议）。
+# 模型目录可随时增删，默认模型通过原生 agent-default-model 切换，
+# 不在代码中写死任何具体模型。
+
+- id: agent-default-model
+  config:
+    provider: blog-gateway
+    model: qwen-plus
+
+- id: llm-pi-ai
+  config:
+    providers:
+      blog-gateway:
+        displayName: 博客网关
+        apiKeyEnv: BLOG_GATEWAY_API_KEY
+        api: openai-completions
+        baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1
+        models:
+          - id: qwen-plus
+            name: Qwen Plus
+            contextWindow: 131072
+            maxTokens: 4096
+          - id: qwen-max
+            name: Qwen Max
+            contextWindow: 32768
+            maxTokens: 4096
+          - id: deepseek-v4-pro
+            name: DeepSeek V4 Pro
+            contextWindow: 65536
+            maxTokens: 4096

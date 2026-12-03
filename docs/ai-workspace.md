@@ -12,7 +12,7 @@
 
 ## 实现入口
 
-- `public/plugins/ai-pet.js`：独立 Web Component，采用极简黑白单聊天界面；包含流式聊天、模型切换与折叠历史菜单。MCP 搜索与财务能力通过聊天调用，不提供功能 tabs。对话复用既有可视化插件的浏览器模块；引用链接使用安全 DOM 节点渲染。
+- `components/ai/pet-element.mjs`：由 Next.js 构建并在浏览器加载的 Web Component，采用极简黑白单聊天界面；包含流式聊天、模型切换与折叠历史菜单。MCP 搜索与财务能力通过聊天调用，不提供功能 tabs。对话通过包依赖复用既有可视化插件的浏览器模块；引用链接使用安全 DOM 节点渲染。
 - `app/api/ai/[...path]/route.ts` / `lib/ai-proxy.ts`：管理员核验、来源与路径约束、服务端签名、HTTP/SSE 转发及断开取消；浏览器不持有后端凭据。
 - `app/api/ai/session/route.ts`：只返回同源接入状态，不再签发浏览器 token。
 - `apps/ai-service/src/api.mjs`：内网 API、应用身份和归属校验、超时与限流，不开放 CORS。
@@ -99,3 +99,20 @@ Blog/授权历史 MCP 和人设移动到 `personal-knowledge` preset，去掉全
 独立只读预览中的完整 Next.js → DSH → Blog MCP → SSE 链路通过：模型目录 200、匿名请求 401、创建 201、流式检索回答 200，并返回真实原文链接。浏览器重新打开小猫后成功读取该会话和模型目录。证据：`.backups/cloud-dsh/bff-verification.json`。本地服务继续运行；生产 OAuth、Docker 镜像构建与云端部署不在此次已验证范围。
 
 开发前只读备份：`.backups/database/before-drafts-series-2026-12-02T08-11-08-478Z.json.gz`；SHA-256 `bb510d16fddfb196cbd3254bb7d6e61e05e956461afc41a035c3dea0de9eca7e`；`verified: true`，22 表 / 197 行。预览继续使用此前已核验的独立只读快照，无生产数据库写入。
+
+## 2026-12-03 两端统一可视化插件发行包
+
+Blog 新增 `dsh-plugin-vis` 的本地 `file:` 依赖，与 DSH 镜像使用同一个 `apps/ai-service/packages/dsh-plugin-vis-0.2.0.tgz`。聊天脚本与展示适配层分别迁入 `components/ai/pet-element.mjs` 和 `components/ai/visuals.mjs`；浏览器入口通过 `dsh-plugin-vis/browser` 导入，由 Next.js 生成懒加载代码块。删除旧的公共 JS 副本及手工维护的许可证文件，开发和构建前从安装包生成许可证。Blog 的黑白主题、放大窗口和数据展开仍保留在展示适配层，不修改 DSH 核心或插件源码。
+
+Dockerfile 在 `npm ci` 前复制可视化发行包，构建上下文仅为此放行 AI 服务目录中的该类文件。依赖升级方式与两端重建步骤见 `apps/ai-service/README.md`。
+
+本轮在独立 worktree `.backups/blog-vis-package-20261203`、分支 `codex/blog-vis-package-20261203` 完成，基于主干 `8a81018`，未触碰原工作区的首页改动。验证结果：
+
+- 干净依赖安装、17 项 AI 测试、定向 TypeScript、完整 ESLint、完整 Next.js 生产构建通过，生成 181 个静态页面。
+- 生产构建 ID 为 `wuCtVlXG9kZi6RJDVpb9X`，插件渲染器进入 Next.js 客户端代码块；不再加载旧的 `/plugins/ai-pet.js`、`/plugins/ai-visuals.js` 或 `/plugins/visuals/browser.js`。
+- 在真实 Blog 文章页回放此前捕获的 DSH 原始文本响应，七天柱状图、七项数据表、放大窗口、Escape 返回和焦点恢复通过。普通卡片与放大窗口内均有插件生成的 SVG，保持黑白风格。此轮只回放已标明“模拟测试”的响应，不请求模型，不代表新增真实模型端到端验收。
+- 安装包的 9 份许可证与构建生成文件逐字节一致。共享发行包 SHA-256 为 `7569086614f33033275e512419d48b531cda50278abff902225dac13b319cd08`。
+
+验证边界：本机无 Docker，未执行镜像构建；隔离预览不配置 COS 凭据。只读快照恢复时未复制主键约束，导致 sitemap 查询出现分组依赖警告，生产构建仍成功；本轮不将 sitemap 或外部文章嵌入资源列入已验收范围。尚未提交或部署本轮改动。
+
+开发前一致性只读备份：`.backups/database/before-drafts-series-2026-12-03T02-38-32-190Z.json.gz`，SHA-256 `4e35fc895619a1fa8e4df4e7ce672a314d4e5271a9b4b66187b4a8aff22bd625`，`verified: true`，22 表 / 203 行。预览从已校验备份恢复到独立内存数据库，确认 `default_transaction_read_only=on` 且写探针被拒绝；未写入生产数据库。运行记录位于 Git 忽略的 `.backups/vis-package-verification/`。

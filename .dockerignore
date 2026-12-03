@@ -57,12 +57,17 @@ LICENSE
 trae
 openspec
 docs
-scripts
+scripts/*
+!scripts/prepare-ai-assets.mjs
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 output
 skill-work
-apps/ai-service
+apps/ai-service/*
+!apps/ai-service/packages/
+apps/ai-service/packages/*
+!apps/ai-service/packages/dsh-plugin-vis-*.tgz
+public/plugins/ai-licenses
 blog-drafts
 
 # 测试文件

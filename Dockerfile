@@ -10,6 +10,8 @@ ENV TZ=Asia/Shanghai
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY package.json package-lock.json ./
+# The frontend and the DSH image install this same versioned plugin archive.
+COPY apps/ai-service/packages/dsh-plugin-vis-*.tgz ./apps/ai-service/packages/
 RUN npm ci
 
 ENV NODE_ENV=production

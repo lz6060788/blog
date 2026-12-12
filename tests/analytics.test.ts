@@ -49,6 +49,7 @@ after(async () => { await memory.close() })
 
 test('strict pageview contract accepts canonical public paths and optional fingerprint failures only', () => {
   assert.equal(analyticsPath('/zh/music-player-demo'), '/music-player-demo')
+  assert.equal(analyticsPath('/zh/about'), '/about')
   assert.equal(analyticsPath('/zh/post/abc?token=secret#heading'), '/post/abc')
   assert.equal(analyticsPath('/zh/lab/garden?preview=true'), '/lab/garden')
   for (const path of ['/admin', '/zh/admin/posts', '/api/search', '/login', '/unknown', '//evil.test/path']) assert.equal(analyticsPath(path), null)

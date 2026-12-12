@@ -35,6 +35,14 @@ export interface SearchMessages {
 }
 
 export interface HomeMessages {
+  navigation: string
+  writing: string
+  experiments: string
+  about: string
+  switchTheme: string
+  star: string
+  lamp: string
+  train: string
   greeting: string
   title: string
   description: string

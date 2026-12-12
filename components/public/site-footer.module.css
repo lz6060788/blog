@@ -3,6 +3,37 @@
   color: hsl(var(--theme-text-secondary));
 }
 
+/* Keep the configured registration links on the illustration, without a second screen. */
+:global([data-paper-home]) ~ .footer {
+  position: absolute;
+  inset: auto 0 max(1.2dvh, env(safe-area-inset-bottom));
+  padding: 0 3vw;
+  pointer-events: none;
+}
+
+:global([data-paper-home]) ~ .footer .main {
+  display: none;
+}
+
+:global([data-paper-home]) ~ .footer .inner,
+:global([data-paper-home]) ~ .footer .registrations {
+  padding: 0;
+  border: none;
+  margin: 0 auto;
+}
+
+:global([data-paper-home]) ~ .footer .registrations {
+  flex-direction: row;
+  align-items: center;
+  gap: 0 1em;
+  font-size: clamp(10px, 1vw, 12px);
+  line-height: 1.6;
+}
+
+:global([data-paper-home]) ~ .footer a {
+  pointer-events: auto;
+}
+
 .inner {
   max-width: 80rem;
   margin: 0 auto;

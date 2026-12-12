@@ -7,7 +7,7 @@ export const MAX_ANALYTICS_BATCH = 20
 /** Only public, known route shapes enter analytics. Queries and fragments never do. */
 export function analyticsPath(value: string): string | null {
   const path = value.split(/[?#]/, 1)[0].replace(/^\/(en|zh)(?=\/|$)/, '').replace(/\/+$/, '') || '/'
-  if (['/', '/archive', '/series', '/lab/garden', '/music-player-demo'].includes(path)) return path
+  if (['/', '/about', '/archive', '/series', '/lab/garden', '/music-player-demo'].includes(path)) return path
   if (/^\/(post|category|tag|series)\/[a-zA-Z0-9_\-\u3400-\u9fff%]{1,160}$/.test(path)) return path
   return null
 }

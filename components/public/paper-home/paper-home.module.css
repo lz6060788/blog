@@ -1,0 +1,211 @@
+.home {
+  --space: clamp(28px, 4.9vw, 108px);
+  --fg: #252123;
+  --bg: #f1ebdf;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--fg);
+  background: var(--bg);
+  font-family: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', serif;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+  -webkit-tap-highlight-color: transparent;
+}
+:global(.theme-dark) .home {
+  --fg: #f3ecdf;
+  --bg: #0c0b0d;
+}
+.art,
+.art [data-scene],
+.art::before,
+.art::after {
+  position: absolute;
+  inset: 0;
+}
+.art {
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.art [data-scene] {
+  --face: #fff7e8;
+  --bg: #f1ebdf;
+  --fg: #252123;
+  --paper: #d6c8b3;
+  --ash: #968a79;
+  --ink: #211e20;
+  --smoke: #93877d;
+  --clock: #fffbf0;
+  --tick: #39312d;
+  background: radial-gradient(ellipse at 50% 39%, #fffaf0 0%, var(--bg) 80%);
+}
+.art [data-scene='moon'] {
+  --bg: #0c0b0d;
+  --fg: #f3ecdf;
+  --paper: #f5ecda;
+  --face: #fff5df;
+  --ash: #b5aa99;
+  --ink: #181618;
+  background: radial-gradient(ellipse at 50% 45%, #151315 0%, var(--bg) 77%);
+}
+.art svg {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+.art::before,
+.art::after {
+  content: '';
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.062;
+  background-image: var(--texture);
+  background-size: 465px 465px;
+  mix-blend-mode: multiply;
+}
+:global(.theme-dark) .art::before {
+  mix-blend-mode: overlay;
+  opacity: 0.104;
+}
+.art::after {
+  mix-blend-mode: normal;
+  opacity: 0.036;
+  background-size: 347px 347px;
+}
+.art [data-hit] {
+  cursor: pointer;
+  pointer-events: all;
+}
+.home :is(a, button, [data-hit]):focus-visible {
+  outline: 1px dashed currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.header,
+.header nav {
+  display: flex;
+  align-items: center;
+}
+.header {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--space), env(safe-area-inset-left));
+  right: max(var(--space), env(safe-area-inset-right));
+  justify-content: space-between;
+  pointer-events: none;
+  transition: color 0.62s ease;
+  top: max(calc(7.15% - 23px), env(safe-area-inset-top));
+}
+.brand {
+  font:
+    clamp(26px, 2.38vw, 44px)/1 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: 0.31em;
+}
+.header nav {
+  gap: clamp(18px, 2.65vw, 52px);
+  font-size: clamp(16px, 1.32vw, 23px);
+}
+.home button,
+.home a {
+  cursor: pointer;
+  pointer-events: auto;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  color: inherit;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+.home button {
+  margin-right: -10px;
+}
+.header a {
+  transition: transform 0.25s;
+}
+.home button svg {
+  overflow: visible;
+  transition: transform 0.68s cubic-bezier(0.17, 0.72, 0.29, 1);
+}
+:global(.theme-light) .theme svg {
+  transform: rotate(180deg);
+}
+.home:lang(en) a {
+  letter-spacing: 0.045em;
+}
+@media (hover: hover) {
+  .header a:hover {
+    transform: translateY(-2px);
+  }
+  .home button:hover svg {
+    scale: 1.08;
+  }
+}
+@media (min-aspect-ratio: 9/5) {
+  .art [data-scene='station'] svg {
+    position: relative;
+    left: 50%;
+    width: 183vh;
+    transform: translateX(-50%);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .home {
+    --space: 6vw;
+  }
+  .header {
+    top: max(4.5%, env(safe-area-inset-top));
+  }
+}
+@media (max-width: 650px), (max-aspect-ratio: 4/5) {
+  .header nav {
+    gap: clamp(6px, 2.6vw, 18px);
+    font-size: clamp(14px, 3.8vw, 20px);
+  }
+  .header a {
+    min-inline-size: 32px;
+    letter-spacing: 0.03em;
+  }
+  .brand {
+    font-size: clamp(20px, 5.4vw, 30px);
+    letter-spacing: 0.22em;
+  }
+  .theme svg {
+    width: 22px;
+  }
+  .home:lang(en) .header nav {
+    font-size: clamp(13px, 3.6vw, 18px);
+    gap: 2vw;
+  }
+  .home:lang(en) .brand {
+    letter-spacing: 0.12em;
+  }
+}
+@media (max-height: 510px) {
+  .header {
+    top: 1.3%;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .header nav {
+    font-size: 14px;
+  }
+  .home button svg {
+    width: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home * {
+    transition: none !important;
+  }
+}

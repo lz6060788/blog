@@ -22,6 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 1,
     }),
+    ...localizedEntries('/about', {
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    }),
     ...localizedEntries('/archive', {
       changeFrequency: 'weekly',
       priority: 0.7,

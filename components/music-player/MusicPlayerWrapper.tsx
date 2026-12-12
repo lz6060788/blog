@@ -1,9 +1,15 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { MusicPlayer } from './MusicPlayer'
 
 export function MusicPlayerWrapper() {
-  // Always show the player (both collapsed and expanded states)
-  // This allows users to click the floating widget to open the player
-  return <MusicPlayer position="left" />
+  const pathname = usePathname()
+  // Keep the audio mounted when navigating back to the full-screen illustration.
+  const onHome = /^\/(?:zh\/?|en\/?)?$/.test(pathname)
+  return (
+    <div hidden={onHome}>
+      <MusicPlayer position="left" />
+    </div>
+  )
 }

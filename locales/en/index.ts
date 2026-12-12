@@ -30,6 +30,14 @@ export const en: Messages = {
     close: 'Close search',
   },
   home: {
+    navigation: 'Site navigation',
+    writing: 'Writing',
+    experiments: 'Lab',
+    about: 'About',
+    switchTheme: 'Toggle light and dark themes',
+    star: 'Tug the star to make ripples',
+    lamp: 'Light the station lamp',
+    train: 'Release a puff of steam',
     greeting: "Hi, I'm Alex",
     title: 'Design & Code',
     description:

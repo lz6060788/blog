@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 
 import { authenticateMcpRequest, McpAuthError } from '@/server/mcp/auth'
 import { createBlogMcpServer } from '@/server/mcp/server'
+import { authenticateHeader } from '@/server/mcp/oauth/config'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -19,7 +20,8 @@ function corsHeaders(request: Request): HeadersInit {
     ...(origin && allowedOrigins.includes(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID',
-    'Access-Control-Expose-Headers': 'MCP-Protocol-Version, MCP-Session-Id',
+    'Access-Control-Expose-Headers': 'MCP-Protocol-Version, MCP-Session-Id, WWW-Authenticate',
+    'Cache-Control': 'no-store',
     Vary: 'Origin',
   }
 }
@@ -42,8 +44,8 @@ export async function OPTIONS(request: Request) {
 
 async function handleMcpRequest(request: Request): Promise<Response> {
   try {
-    const { userId } = await authenticateMcpRequest(request)
-    const server = createBlogMcpServer(userId)
+    const { userId, scopes } = await authenticateMcpRequest(request)
+    const server = createBlogMcpServer(userId, scopes)
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -66,7 +68,7 @@ async function handleMcpRequest(request: Request): Promise<Response> {
       },
       {
         status,
-        headers: status === 401 ? { 'WWW-Authenticate': 'Bearer realm="personal-blog-mcp"' } : undefined,
+        headers: status === 401 ? { 'WWW-Authenticate': authenticateHeader() } : undefined,
       }
     )
     return withCors(response, request)

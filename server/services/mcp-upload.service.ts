@@ -272,6 +272,7 @@ export class McpUploadService {
   async uploadCover(input: {
     postId: string
     userId: string
+    draftOnly?: boolean
     file: McpFileInput
     prompt?: string
   }) {
@@ -280,6 +281,7 @@ export class McpUploadService {
       .from(postDrafts)
       .where(and(eq(postDrafts.id, input.postId), eq(postDrafts.authorId, input.userId)))
       .limit(1)
+    if (!ownedDraft[0] && input.draftOnly) throw new Error('当前授权仅可设置草稿封面，请先创建修订草稿')
     const ownedPost = ownedDraft[0] ? [] : await db
       .select({ id: posts.id })
       .from(posts)

@@ -1,8 +1,9 @@
-import { timingSafeEqual } from 'crypto'
 import { sql } from 'drizzle-orm'
 
 import { db } from '@/server/db'
 import { users } from '@/server/db/schema'
+import { equalSecret, oauthConfig, type Scope } from './oauth/config'
+import { GrantStore } from './oauth/grants'
 
 export class McpAuthError extends Error {
   constructor(
@@ -20,33 +21,29 @@ function bearerToken(request: Request): string | null {
   return authorization.slice('Bearer '.length).trim()
 }
 
-function tokensMatch(actual: string, expected: string): boolean {
-  const actualBuffer = Buffer.from(actual)
-  const expectedBuffer = Buffer.from(expected)
-  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer)
-}
-
-export async function authenticateMcpRequest(request: Request): Promise<{ userId: string }> {
+export async function authenticateMcpRequest(request: Request, database = db): Promise<{ userId: string, scopes?: Scope[] }> {
   const expectedToken = process.env.BLOG_MCP_API_TOKEN
-  if (!expectedToken || expectedToken.length < 32) {
-    throw new McpAuthError('BLOG_MCP_API_TOKEN 未配置或长度不足 32 个字符', 503)
-  }
-
   const actualToken = bearerToken(request)
-  if (!actualToken || !tokensMatch(actualToken, expectedToken)) {
-    throw new McpAuthError('无效的 MCP Bearer Token', 401)
+  // The existing private Codex credential is independent of OAuth configuration and storage.
+  if (expectedToken && expectedToken.length >= 32 && actualToken && equalSecret(actualToken, expectedToken)) {
+    return resolveMcpAdminUser(database)
   }
-
-  return resolveMcpAdminUser()
+  const config = oauthConfig()
+  if (!config && (!expectedToken || expectedToken.length < 32)) throw new McpAuthError('MCP 鉴权未配置', 503)
+  if (config && actualToken) {
+    const grant = await new GrantStore(database).authenticate(config, actualToken, process.env.ADMIN_EMAIL ?? '')
+    if (grant) return grant
+  }
+  throw new McpAuthError('无效的 MCP Bearer Token', 401)
 }
 
-export async function resolveMcpAdminUser(): Promise<{ userId: string }> {
+export async function resolveMcpAdminUser(database = db): Promise<{ userId: string }> {
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   if (!adminEmail) {
     throw new McpAuthError('ADMIN_EMAIL 未配置', 503)
   }
 
-  const adminRows = await db
+  const adminRows = await database
     .select({ id: users.id })
     .from(users)
     .where(sql`lower(${users.email}) = ${adminEmail}`)

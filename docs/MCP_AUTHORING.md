@@ -10,13 +10,13 @@ GET /api/mcp
 DELETE /api/mcp
 ```
 
-请求必须携带：
+Codex 继续使用固定凭据：
 
 ```http
 Authorization: Bearer <BLOG_MCP_API_TOKEN>
 ```
 
-第一版使用独立 Bearer Token，适用于私有 Codex 或开发连接。公开的 ChatGPT App 上线前，应把认证层替换为 OAuth 2.0 + PKCE；工具名称和参数不需要改变。
+ChatGPT 网页版通过 OAuth 授权码和 PKCE 获取短期 Bearer 令牌。管理员使用博客现有的 GitHub 或 Google 登录确认授权。配置和验收步骤见 [ChatGPT 网页版接入](./CHATGPT_MCP_OAUTH.md)。
 
 ## 环境变量
 

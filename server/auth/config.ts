@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
 import { customDrizzleAdapter } from "./drizzle-adapter";
+import { loginTarget } from "@/lib/auth-redirect";
 
 // 验证必需的环境变量
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
@@ -116,31 +117,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return session;
     },
-    // 登录成功后重定向到后台
+    // NextAuth can call this with either a relative path or the absolute callback URL.
     async redirect({ url, baseUrl }) {
-      // 处理登录页的重定向 - 支持带 locale 前缀的情况
-      // 如果 url 包含 /login (可能是 /en/login, /zh/login 或带有查询参数)
-      // 且没有 callbackUrl (如果有 callbackUrl 会在下面处理)
-      if ((url.includes('/login')) && !url.includes('callbackUrl')) {
-        return `${baseUrl}/admin`;
-      }
-      // 处理从外部回来的 callbackUrl
-      if (url.includes('callbackUrl')) {
-        try {
-          const urlObj = new URL(url, baseUrl);
-          const callbackUrl = urlObj.searchParams.get('callbackUrl');
-          if (callbackUrl) {
-            // 确保 callbackUrl 是相对路径或同源 URL
-            if (callbackUrl.startsWith('/') || callbackUrl.startsWith(baseUrl)) {
-               return callbackUrl.startsWith('/') ? `${baseUrl}${callbackUrl}` : callbackUrl;
-            }
-          }
-        } catch (e) {
-          console.error('Error parsing callbackUrl:', e);
-        }
-      }
-      // 默认重定向到后台
-      return `${baseUrl}/admin`;
+      return new URL(loginTarget(url, baseUrl), baseUrl).href;
     },
   },
   events: {

@@ -17,6 +17,19 @@ export const users = pgTable("users", {
   updatedAt: text("updatedAt").notNull().default(new Date().toISOString()),
 });
 
+// A consent starts as a one-use PKCE code and becomes a rotating token pair.
+export const mcpGrants = pgTable("mcp_oauth_grants", {
+  codeHash: text("code_hash").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  clientBinding: text("client_binding").notNull(),
+  challenge: text("challenge"),
+  scope: text("scope").notNull(),
+  accessHash: text("access_hash").unique(),
+  refreshHash: text("refresh_hash").unique(),
+  accessExpiresAt: timestamp("access_expires_at", { withTimezone: true }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 // 会话表
 export const sessions = pgTable("sessions", {
   sessionToken: text("sessionToken").primaryKey(),
@@ -465,6 +478,7 @@ export const analyticsPageviews = pgTable("analytics_pageviews", {
 
 export const schema = {
   users,
+  mcpGrants,
   sessions,
   accounts,
   posts,

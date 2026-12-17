@@ -1,4 +1,5 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { McpServer, type ToolCallback } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { Scope } from './oauth/config'
 import { z } from 'zod'
 
 import { authoringService } from '@/server/services/authoring.service'
@@ -140,13 +141,28 @@ function errorResult(error: unknown) {
   }
 }
 
-export function createBlogMcpServer(userId: string): McpServer {
+export function createBlogMcpServer(userId: string, scopes?: Scope[]): McpServer {
   const server = new McpServer({
     name: 'personal-blog-authoring',
     version: '0.6.0',
   })
 
-  server.registerTool(
+  // This server lives for one authenticated request. Unapproved tools cannot be
+  // listed or invoked, including by a client with a cached, more privileged list.
+  function registerTool<Out extends z.ZodRawShape, In extends z.ZodRawShape = {}>(
+    required: Scope[],
+    name: string,
+    config: Parameters<typeof server.registerTool<Out, In>>[1],
+    callback: ToolCallback<In>,
+  ) {
+    if (scopes && !required.every(scope => scopes.includes(scope))) return
+    const _meta = scopes
+      ? { ...config._meta, securitySchemes: [{ type: 'oauth2', scopes: required }] }
+      : config._meta
+    server.registerTool<Out, In>(name, { ...config, _meta }, callback)
+  }
+
+  registerTool(['blog:read'],
     'get_blog_context',
     {
       title: 'Get blog context',
@@ -178,7 +194,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:write'],
     'create_category',
     {
       title: 'Create blog category',
@@ -206,7 +222,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read'],
     'list_series',
     {
       title: 'List article series',
@@ -228,7 +244,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     },
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:write'],
     'create_series',
     {
       title: 'Create article series',
@@ -249,7 +265,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     },
   )
 
-  server.registerTool(
+  registerTool(['blog:read'],
     'search_internal_posts',
     {
       title: 'Search articles for an internal link',
@@ -266,7 +282,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     },
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:write'],
     'create_post_draft',
     {
       title: 'Create blog post draft',
@@ -307,7 +323,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read'],
     'list_posts',
     {
       title: 'List blog posts',
@@ -348,7 +364,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read'],
     'get_post',
     {
       title: 'Get blog post',
@@ -372,7 +388,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:write'],
     'update_post',
     {
       title: 'Update blog post',
@@ -409,7 +425,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:write'],
     'update_post_draft',
     {
       title: 'Update blog post draft',
@@ -466,7 +482,7 @@ export function createBlogMcpServer(userId: string): McpServer {
 
   const mcpFileSchema = z.union([openAiFileSchema, base64FileSchema])
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:upload'],
     'upload_post_cover',
     {
       title: 'Upload generated cover to the blog',
@@ -501,6 +517,7 @@ export function createBlogMcpServer(userId: string): McpServer {
         const uploaded = await mcpUploadService.uploadCover({
           postId,
           userId,
+          draftOnly: scopes !== undefined && !scopes.includes('blog:publish'),
           file: cover,
           prompt,
         })
@@ -513,7 +530,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read'],
     'list_post_drafts',
     {
       title: 'List independent post drafts',
@@ -530,7 +547,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     },
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:write'],
     'create_post_revision',
     {
       title: 'Create or get a post revision draft',
@@ -547,7 +564,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     },
   )
 
-  server.registerTool(
+  registerTool(['blog:read'],
     'get_post_draft',
     {
       title: 'Get post draft',
@@ -564,7 +581,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     },
   )
 
-  server.registerTool(
+  registerTool(['blog:upload'],
     'upload_file',
     {
       title: 'Upload file to COS',
@@ -595,7 +612,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read'],
     'get_post_preview',
     {
       title: 'Get post preview',
@@ -619,7 +636,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:publish'],
     'publish_post',
     {
       title: 'Publish blog post',
@@ -647,7 +664,7 @@ export function createBlogMcpServer(userId: string): McpServer {
     }
   )
 
-  server.registerTool(
+  registerTool(['blog:read', 'blog:publish'],
     'unpublish_post',
     {
       title: 'Withdraw published blog post',

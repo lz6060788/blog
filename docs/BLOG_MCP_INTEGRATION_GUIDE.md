@@ -20,7 +20,7 @@ DELETE /api/mcp
 OPTIONS /api/mcp
 ```
 
-每个请求都必须携带 Bearer Token：
+每个 MCP 请求都必须携带 Bearer Token。私有 Codex 客户端使用固定值。
 
 ```http
 Authorization: Bearer <BLOG_MCP_API_TOKEN>
@@ -37,7 +37,7 @@ MCP 客户端
   → PostgreSQL、腾讯云 COS
 ```
 
-当前实现适合个人使用、可信设备和私有客户端。若要公开发布为第三方 ChatGPT App，应将固定 Bearer Token 替换为 OAuth 2.0 + PKCE。
+ChatGPT 网页版使用同一个端点，通过博客的 OAuth 授权码流程取得访问令牌。详见 [ChatGPT 网页版接入](./CHATGPT_MCP_OAUTH.md)。下文的固定 Token 示例供受信任的私有客户端使用。
 
 ## 2. 前置条件
 
@@ -49,7 +49,7 @@ MCP 客户端
 - 上传封面时，腾讯云 COS 环境变量完整；
 - MCP Token 至少 32 个字符。
 
-MCP 图片功能复用现有 `posts` 表和 COS，不新增业务表；已有 PostgreSQL 基线迁移完成后，不需要为 MCP 额外执行数据库迁移。
+图片功能复用现有文章、草稿表和 COS。启用 OAuth 需要先应用 `0006_mcp_oauth_grants.sql`，固定 Token 鉴权不依赖此表。
 
 ## 3. 配置博客服务端
 
@@ -362,7 +362,7 @@ Last-Event-ID
 - 仅通过 HTTPS 暴露 `/api/mcp`；
 - 定期轮换 `BLOG_MCP_API_TOKEN`；
 - 为 MCP Token 使用独立权限边界；
-- 在公开多用户场景中改用 OAuth 2.0 + PKCE；
+- 将 OAuth 客户端限制为已注册的 ChatGPT 连接，仅允许博客管理员授权；
 - 为 `MCP_FILE_DOWNLOAD_HOSTS` 配置可信临时文件域名；
 - 保留写操作日志和数据库备份；
 - 将发布动作保留为显式人工确认。

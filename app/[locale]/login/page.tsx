@@ -7,6 +7,7 @@ import AuthLayout from '@/components/auth/AuthLayout'
 import { VisualSection } from '@/components/auth/VisualSection'
 import { AuthSection } from '@/components/auth/AuthSection'
 import { authContainer } from '@/components/auth/AuthLayout'
+import { loginTarget } from '@/lib/auth-redirect'
 
 export default function LoginPage() {
   const { data: session, status } = useSession()
@@ -15,7 +16,7 @@ export default function LoginPage() {
   const [isClient, setIsClient] = useState(false)
 
   // 获取 callbackUrl 和错误信息
-  const callbackUrl = searchParams.get('callbackUrl') || undefined
+  const callbackUrl = loginTarget(searchParams.get('callbackUrl'))
   const error = searchParams.get('error')
 
   // 客户端标记（确保水合一致）
@@ -31,7 +32,8 @@ export default function LoginPage() {
   // 已登录用户重定向到后台
   useEffect(() => {
     if (status === 'authenticated' && isClient) {
-      router.push(callbackUrl || '/admin')
+      if (callbackUrl.startsWith('/oauth/authorize')) window.location.replace(callbackUrl)
+      else router.push(callbackUrl)
     }
   }, [status, isClient, router, callbackUrl])
 

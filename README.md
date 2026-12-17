@@ -15,6 +15,7 @@ A minimalist personal blog with asymmetric design, built with Next.js, Tailwind 
 - **Post Detail**: Clean reading experience with minimal distractions
 - **Animations**: Staggered reveals, magnetic hover effects, spring physics
 - **AI-Powered**: Intelligent article summary generation with multiple AI provider support
+- **WeChat JS-SDK**: [Server-side signing for authorized web pages](docs/wechat-sign.md) at `POST /api/wechat/sign`
 
 ## AI Features
 

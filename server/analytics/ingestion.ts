@@ -1,6 +1,7 @@
 import { analyticsBatchSchema, MAX_ANALYTICS_BYTES } from '@/lib/analytics'
 import { createHash } from 'node:crypto'
 import type { AnalyticsPageview } from '@/lib/analytics'
+import { BodyTooLarge, readBoundedJson } from '@/server/http/read-json'
 
 interface IngestionDependencies {
   isAuthenticated: () => Promise<boolean>
@@ -8,8 +9,6 @@ interface IngestionDependencies {
   allowRequest: (request: Request) => boolean
   siteOrigin: string
 }
-
-class BodyTooLarge extends Error {}
 
 function isAllowedOrigin(request: Request, siteOrigin: string) {
   const origin = request.headers.get('origin')
@@ -24,27 +23,6 @@ function isAllowedOrigin(request: Request, siteOrigin: string) {
   return fetchSite === 'same-origin' && parsed.host === request.headers.get('host')?.trim().toLowerCase()
 }
 
-async function readBoundedBody(request: Request) {
-  if (Number(request.headers.get('content-length') || 0) > MAX_ANALYTICS_BYTES) throw new BodyTooLarge()
-  const reader = request.body?.getReader()
-  if (!reader) throw new Error('Missing body')
-  let size = 0
-  const chunks: Uint8Array[] = []
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      size += value.byteLength
-      if (size > MAX_ANALYTICS_BYTES) { await reader.cancel(); throw new BodyTooLarge() }
-      chunks.push(value)
-    }
-  } finally { reader.releaseLock() }
-  const bytes = new Uint8Array(size)
-  let offset = 0
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length }
-  return JSON.parse(new TextDecoder().decode(bytes))
-}
-
 export function createAnalyticsHandler(dependencies: IngestionDependencies) {
   return async (request: Request): Promise<Response> => {
     const respond = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', ...(status === 429 ? { 'Retry-After': '60' } : {}) } })
@@ -53,7 +31,7 @@ export function createAnalyticsHandler(dependencies: IngestionDependencies) {
     if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return respond(415)
     if (!dependencies.allowRequest(request)) return respond(429)
     try {
-      const parsed = analyticsBatchSchema.safeParse(await readBoundedBody(request))
+      const parsed = analyticsBatchSchema.safeParse(await readBoundedJson(request, MAX_ANALYTICS_BYTES))
       if (!parsed.success || new Set(parsed.data.events.map((event) => event.visitorId)).size !== 1 || new Set(parsed.data.events.map((event) => event.id)).size !== parsed.data.events.length) return respond(400)
       if (await dependencies.isAuthenticated()) return respond(204)
       const namespace = new URL(dependencies.siteOrigin).origin
